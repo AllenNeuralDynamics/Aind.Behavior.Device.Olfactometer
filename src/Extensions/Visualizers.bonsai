@@ -43,7 +43,7 @@
             <Expression xsi:type="cored:ImGuiRegionBuilder">
               <cored:Name>Experiment</cored:Name>
               <cored:Visible>true</cored:Visible>
-              <cored:Height>0.1</cored:Height>
+              <cored:Height>0.15</cored:Height>
               <cored:Top>0</cored:Top>
               <cored:Width>0.24</cored:Width>
               <cored:Left>0</cored:Left>
@@ -59,7 +59,7 @@
             <Expression xsi:type="cored:ImGuiRegionBuilder">
               <cored:Name>Progress</cored:Name>
               <cored:Visible>true</cored:Visible>
-              <cored:Height>0.1</cored:Height>
+              <cored:Height>0.15</cored:Height>
               <cored:Top>0</cored:Top>
               <cored:Width>0</cored:Width>
               <cored:Left>0.24</cored:Left>
@@ -75,8 +75,8 @@
             <Expression xsi:type="cored:ImGuiRegionBuilder">
               <cored:Name>Odors</cored:Name>
               <cored:Visible>true</cored:Visible>
-              <cored:Height>0.4</cored:Height>
-              <cored:Top>0.1</cored:Top>
+              <cored:Height>0.35</cored:Height>
+              <cored:Top>0.15</cored:Top>
               <cored:Width>0.24</cored:Width>
               <cored:Left>0</cored:Left>
               <cored:MinHeight>120</cored:MinHeight>
@@ -107,8 +107,8 @@
             <Expression xsi:type="cored:ImGuiRegionBuilder">
               <cored:Name>Signals</cored:Name>
               <cored:Visible>true</cored:Visible>
-              <cored:Height>0.62</cored:Height>
-              <cored:Top>0.1</cored:Top>
+              <cored:Height>0.57</cored:Height>
+              <cored:Top>0.15</cored:Top>
               <cored:Width>0.46</cored:Width>
               <cored:Left>0.24</cored:Left>
               <cored:MinHeight>200</cored:MinHeight>
@@ -123,8 +123,8 @@
             <Expression xsi:type="cored:ImGuiRegionBuilder">
               <cored:Name>Aligned</cored:Name>
               <cored:Visible>true</cored:Visible>
-              <cored:Height>0.62</cored:Height>
-              <cored:Top>0.1</cored:Top>
+              <cored:Height>0.57</cored:Height>
+              <cored:Top>0.15</cored:Top>
               <cored:Width>0</cored:Width>
               <cored:Left>0.7</cored:Left>
               <cored:MinHeight>200</cored:MinHeight>

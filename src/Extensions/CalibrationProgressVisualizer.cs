@@ -84,7 +84,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             var fraction = total > 0 ? (float)done / total : 0f;
             var timeText = TimeSpan.FromSeconds(Math.Round(left)).ToString(@"mm\:ss");
             var suffix = "step " + done + "/" + total + " · ~" + timeText + " left";
-            var suffixWidth = ImGui.CalcTextSize(suffix).X + ImGui.GetStyle().ItemSpacing.X;
+            var suffixWidth = ImGui.CalcTextSize(suffix).X + ImGuiDpi.Px(8f);
             ImGui.ProgressBar(fraction, new Vector2(Math.Max(ImGuiDpi.Px(80f), ImGui.GetContentRegionAvail().X - suffixWidth), 0), "");
             ImGui.SameLine();
             ImGui.TextUnformatted(suffix);

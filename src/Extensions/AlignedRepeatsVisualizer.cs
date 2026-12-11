@@ -187,8 +187,8 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
         static void DrawHeader(Card card, int repeats)
         {
             var info = card.Info;
-            var color = card.Current ? ImGuiWidgets.Warning : ImGui.GetStyle().Colors[(int)ImGuiCol.Text];
-            ImGuiWidgets.ColoredText(color, info.Key + " " + info.DisplayName);
+            if (card.Current) ImGuiWidgets.ColoredText(ImGuiWidgets.Warning, info.Key + " " + info.DisplayName);
+            else ImGui.TextUnformatted(info.Key + " " + info.DisplayName);
             var count = card.T.Count;
             string status;
             Vector4 statusColor;

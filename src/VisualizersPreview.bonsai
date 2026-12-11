@@ -1,0 +1,197 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WorkflowBuilder Version="2.9.3"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
+                 xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                 xmlns:rxs="clr-namespace:System.Reactive;assembly=System.Reactive.Core"
+                 xmlns:aind="clr-namespace:AllenNeuralDynamics.AindBehaviorServices.DataTypes;assembly=AllenNeuralDynamics.AindBehaviorServices"
+                 xmlns:schema="clr-namespace:AindBehaviorDeviceOlfactometerDataSchema;assembly=Extensions"
+                 xmlns:prev="clr-namespace:AllenNeuralDynamics.OlfactometerCalibration.Preview;assembly=Extensions"
+                 xmlns="https://bonsai-rx.org/2018/workflow">
+  <Workflow>
+    <Nodes>
+      <Expression xsi:type="Annotation">
+        <Name>VisualizersPreview</Name>
+        <Text><![CDATA[Previews the olfactometer calibration visualizers without hardware. Schemas are read from ..\local\, written by the Python example (run once: uv run examples/olfactometer.py), and the olfactometer, PID, flowmeter and manipulator streams come from a synthetic simulation (AllenNeuralDynamics.OlfactometerCalibration.Preview) that plays the calibration schedule when Start is pressed. Extensions\Visualizers.bonsai is included unchanged, as main.bonsai does. Set StallOnce on CreatePreviewSimulation to emulate a valve command held back until the next order.]]></Text>
+      </Expression>
+      <Expression xsi:type="IncludeWorkflow" Path="Extensions\LoadSchemas.bonsai">
+        <TaskLogicPath>..\local\olfactometer_calibration_logic.json</TaskLogicPath>
+        <RigPath>..\local\olfactometer_rig.json</RigPath>
+        <SessionPath>..\local\olfactometer_session.json</SessionPath>
+      </Expression>
+      <Expression xsi:type="IncludeWorkflow" Path="Extensions\DeserializeSchemas.bonsai" />
+      <Expression xsi:type="rx:BehaviorSubject" TypeArguments="aind:SoftwareEvent">
+        <rx:Name>SoftwareEvent</rx:Name>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject" TypeArguments="sys:Tuple(sys:Int32,schema:OlfactometerChannelConfig)">
+        <rx:Name>CurrentOdorBeingCalibrated</rx:Name>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject" TypeArguments="rxs:Unit">
+        <rx:Name>StartExperimentTrigger</rx:Name>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject" TypeArguments="sys:Boolean">
+        <rx:Name>EndExperiment</rx:Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>StartExperimentTrigger</Name>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Take">
+          <rx:Count>1</rx:Count>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Delay">
+          <rx:DueTime>PT0.5S</rx:DueTime>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>StartExperiment</Name>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="prev:CreatePreviewSimulation">
+          <prev:Seed>0</prev:Seed>
+          <prev:StallOnce>false</prev:StallOnce>
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Zip">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>RigSchema</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>TaskLogicParameters</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>StartExperiment</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>EndExperiment</Name>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>SoftwareEvents</Selector>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Merge">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="MulticastSubject">
+        <Name>SoftwareEvent</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>Odor</Selector>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Merge">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="MulticastSubject">
+        <Name>CurrentOdorBeingCalibrated</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>Finished</Selector>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Merge">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="MulticastSubject">
+        <Name>EndExperiment</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>OlfactometerEvents</Selector>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Merge">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>OlfactometerHubEvents</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>AnalogEvents</Selector>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Merge">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>HarpAnalogInputEvents</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>Flowmeter</Selector>
+      </Expression>
+      <Expression xsi:type="Combinator">
+        <Combinator xsi:type="rx:Merge">
+        </Combinator>
+      </Expression>
+      <Expression xsi:type="rx:PublishSubject">
+        <Name>AlicatFlowmeterEvents</Name>
+      </Expression>
+      <Expression xsi:type="SubscribeSubject">
+        <Name>PreviewSimulation</Name>
+      </Expression>
+      <Expression xsi:type="MemberSelector">
+        <Selector>Manipulator</Selector>
+      </Expression>
+      <Expression xsi:type="rx:BehaviorSubject">
+        <Name>Manipulator</Name>
+      </Expression>
+      <Expression xsi:type="IncludeWorkflow" Path="Extensions\Visualizers.bonsai" />
+    </Nodes>
+    <Edges>
+      <Edge From="7" To="8" Label="Source1" />
+      <Edge From="8" To="9" Label="Source1" />
+      <Edge From="9" To="10" Label="Source1" />
+      <Edge From="13" To="12" Label="Source1" />
+      <Edge From="14" To="12" Label="Source2" />
+      <Edge From="12" To="11" Label="Source1" />
+      <Edge From="15" To="11" Label="Source2" />
+      <Edge From="16" To="11" Label="Source3" />
+      <Edge From="11" To="17" Label="Source1" />
+      <Edge From="18" To="19" Label="Source1" />
+      <Edge From="19" To="20" Label="Source1" />
+      <Edge From="20" To="21" Label="Source1" />
+      <Edge From="22" To="23" Label="Source1" />
+      <Edge From="23" To="24" Label="Source1" />
+      <Edge From="24" To="25" Label="Source1" />
+      <Edge From="26" To="27" Label="Source1" />
+      <Edge From="27" To="28" Label="Source1" />
+      <Edge From="28" To="29" Label="Source1" />
+      <Edge From="30" To="31" Label="Source1" />
+      <Edge From="31" To="32" Label="Source1" />
+      <Edge From="32" To="33" Label="Source1" />
+      <Edge From="34" To="35" Label="Source1" />
+      <Edge From="35" To="36" Label="Source1" />
+      <Edge From="36" To="37" Label="Source1" />
+      <Edge From="38" To="39" Label="Source1" />
+      <Edge From="39" To="40" Label="Source1" />
+      <Edge From="40" To="41" Label="Source1" />
+      <Edge From="42" To="43" Label="Source1" />
+      <Edge From="43" To="44" Label="Source1" />
+    </Edges>
+  </Workflow>
+</WorkflowBuilder>
