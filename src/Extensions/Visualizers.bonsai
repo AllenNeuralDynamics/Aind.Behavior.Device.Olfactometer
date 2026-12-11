@@ -599,6 +599,56 @@
                 </Edges>
               </Workflow>
             </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>SignalsVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>SignalsSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:CalibrationSignalsVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                      <olf:WindowSeconds>30</olf:WindowSeconds>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>AlignedRepeatsVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>AlignedSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:AlignedRepeatsVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                      <olf:CardHeight>110</olf:CardHeight>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
           </Nodes>
           <Edges>
             <Edge From="0" To="1" Label="Source1" />
