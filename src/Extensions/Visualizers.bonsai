@@ -575,6 +575,30 @@
                 </Edges>
               </Workflow>
             </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>OdorTableVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>OdorsSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:OdorTableVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
           </Nodes>
           <Edges>
             <Edge From="0" To="1" Label="Source1" />

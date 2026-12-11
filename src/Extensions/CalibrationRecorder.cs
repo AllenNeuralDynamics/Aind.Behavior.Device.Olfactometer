@@ -202,6 +202,18 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
         public double Flowmeter { get; private set; }
         public bool HasFlowmeter { get; private set; }
 
+        /// <summary>The channel picked in the odor table (UI thread only); the aligned strip scrolls to it.</summary>
+        public OdorChannelKey SelectedChannel { get; private set; }
+
+        /// <summary>Increases every time a channel is picked, so each pick scrolls once.</summary>
+        public int SelectionVersion { get; private set; }
+
+        public void Select(OdorChannelKey key)
+        {
+            SelectedChannel = key;
+            SelectionVersion++;
+        }
+
         public RollingSeries Pid { get { return pid; } }
         public RollingSeries OdorFlow { get { return odorFlow; } }
         public RollingSeries OdorTarget { get { return odorTarget; } }
