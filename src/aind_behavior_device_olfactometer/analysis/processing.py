@@ -48,7 +48,11 @@ def _calibrate(raw: RawSession, row, window: tuple[float, float]) -> ChannelCali
         return calibration
 
     if mode == "end_valve":
-        state = device.end_valve.astype(bool)
+        # Only the main olfactometer drives the end valve, whichever device holds the odor.
+        main = raw.devices.get(0)
+        if main is None:
+            return calibration
+        state = main.end_valve.astype(bool)
     else:
         state = device.target_flow[f"Channel{row.channel_index}"] > 0
     flow = device.actual_flow.get(row.channel_index, pd.Series(dtype=float))

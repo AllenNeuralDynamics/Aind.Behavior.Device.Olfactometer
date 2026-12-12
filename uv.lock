@@ -114,18 +114,19 @@ docs = [
 
 [[package]]
 name = "aind-behavior-services"
-version = "0.13.8"
+version = "0.13.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aind-behavior-curriculum" },
     { name = "gitpython" },
-    { name = "harp-python" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pydantic" },
     { name = "semver" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/9c/88/b343182793b3063665cbf277174a724442a386f1376776f005bff8c8273b/aind_behavior_services-0.13.8.tar.gz", hash = "sha256:2408fc34d5fa48437ff7073cc0d9699004ef95ef4d66b6be16b68487838ecbe1", size = 29873, upload-time = "2026-07-28T00:51:58.471Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/2b/80/89aee15d031c9efaebab63160d6eab20aaf42fbe99eeb05276c4e8256977/aind_behavior_services-0.13.9.tar.gz", hash = "sha256:510da87b25de80449234db1d4bd2bf397e721d1ad4c9072882789fd64b58e490", size = 30097, upload-time = "2026-10-09T17:42:22.309Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f1/08/1c0828788aa29f8acca3a9a2ea30ed7faa5611685739549a1c2637b1232a/aind_behavior_services-0.13.8-py3-none-any.whl", hash = "sha256:acb349c63eebb7d7bb832c81d823a5eaed6e549b316a4872ad7badef96a5bdcb", size = 39881, upload-time = "2026-07-28T00:51:57.292Z" },
+    { url = "https://files.pythonhosted.org/packages/58/52/ee14809af59accbc9ab0084067d3b220c2fdbc10b1e36c274309275437ec/aind_behavior_services-0.13.9-py3-none-any.whl", hash = "sha256:dc0776b13338f5688147721faa983aef3f08694def8cc3592f28954b818316d5", size = 39764, upload-time = "2026-10-09T17:42:21.134Z" },
 ]
 
 [[package]]

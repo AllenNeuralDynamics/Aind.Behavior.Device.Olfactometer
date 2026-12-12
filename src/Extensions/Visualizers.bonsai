@@ -1,0 +1,748 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WorkflowBuilder Version="2.9.3"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 xmlns:rx="clr-namespace:Bonsai.Reactive;assembly=Bonsai.Core"
+                 xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
+                 xmlns:imgui="clr-namespace:Bonsai.ImGui;assembly=Bonsai.ImGui"
+                 xmlns:ui="clr-namespace:Bonsai.Design;assembly=Bonsai.Design"
+                 xmlns:cored="clr-namespace:AllenNeuralDynamics.Core.Design;assembly=AllenNeuralDynamics.Core.Design"
+                 xmlns:manipdes="clr-namespace:AllenNeuralDynamics.AindManipulator.Design;assembly=AllenNeuralDynamics.AindManipulator.Design"
+                 xmlns:core="clr-namespace:AllenNeuralDynamics.Core;assembly=AllenNeuralDynamics.Core"
+                 xmlns:olf="clr-namespace:AllenNeuralDynamics.OlfactometerCalibration;assembly=Extensions"
+                 xmlns="https://bonsai-rx.org/2018/workflow">
+  <Workflow>
+    <Nodes>
+      <Expression xsi:type="rx:Defer">
+        <Name>Visualizers</Name>
+        <Workflow>
+          <Nodes>
+            <Expression xsi:type="cored:ImGuiPanelBuilder">
+              <cored:Name>OlfactometerCalibration</cored:Name>
+              <cored:VSync>false</cored:VSync>
+              <cored:Theme>Dark</cored:Theme>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="ui:VisualizerWindow">
+              <ui:Text>Olfactometer Calibration</ui:Text>
+              <ui:Visible>true</ui:Visible>
+              <ui:Location>
+                <ui:X>0</ui:X>
+                <ui:Y>0</ui:Y>
+              </ui:Location>
+              <ui:Size>
+                <ui:Width>1600</ui:Width>
+                <ui:Height>1000</ui:Height>
+              </ui:Size>
+              <ui:WindowState>Normal</ui:WindowState>
+            </Expression>
+            <Expression xsi:type="WorkflowOutput" />
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Experiment</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0.15</cored:Height>
+              <cored:Top>0</cored:Top>
+              <cored:Width>0.24</cored:Width>
+              <cored:Left>0</cored:Left>
+              <cored:MinHeight>64</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>ExperimentSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Progress</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0.15</cored:Height>
+              <cored:Top>0</cored:Top>
+              <cored:Width>0</cored:Width>
+              <cored:Left>0.24</cored:Left>
+              <cored:MinHeight>64</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>ProgressSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Odors</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0.35</cored:Height>
+              <cored:Top>0.15</cored:Top>
+              <cored:Width>0.24</cored:Width>
+              <cored:Left>0</cored:Left>
+              <cored:MinHeight>120</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>OdorsSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Manipulator</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>0.5</cored:Top>
+              <cored:Width>0.24</cored:Width>
+              <cored:Left>0</cored:Left>
+              <cored:MinHeight>200</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>ManipulatorSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Task</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>0.72</cored:Top>
+              <cored:Width>0</cored:Width>
+              <cored:Left>0.8</cored:Left>
+              <cored:MinHeight>80</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>TaskSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Signals</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0.57</cored:Height>
+              <cored:Top>0.15</cored:Top>
+              <cored:Width>0.46</cored:Width>
+              <cored:Left>0.24</cored:Left>
+              <cored:MinHeight>200</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>SignalsSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Aligned</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0.57</cored:Height>
+              <cored:Top>0.15</cored:Top>
+              <cored:Width>0</cored:Width>
+              <cored:Left>0.7</cored:Left>
+              <cored:MinHeight>200</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>AlignedSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Notes</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>0.72</cored:Top>
+              <cored:Width>0.2</cored:Width>
+              <cored:Left>0.6</cored:Left>
+              <cored:MinHeight>120</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>NotesSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Rig</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>0.72</cored:Top>
+              <cored:Width>0.36</cored:Width>
+              <cored:Left>0.24</cored:Left>
+              <cored:MinHeight>120</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="imgui:TabBarBuilder">
+              <imgui:Name>Rig</imgui:Name>
+              <imgui:Visible>true</imgui:Visible>
+              <imgui:Flags>None</imgui:Flags>
+            </Expression>
+            <Expression xsi:type="imgui:TabItemBuilder">
+              <imgui:Name>Events</imgui:Name>
+              <imgui:Visible>true</imgui:Visible>
+              <imgui:Text>Events</imgui:Text>
+              <imgui:Flags>None</imgui:Flags>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Events</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>-1</cored:Top>
+              <cored:Width>0</cored:Width>
+              <cored:Left>-1</cored:Left>
+              <cored:MinHeight>80</cored:MinHeight>
+              <cored:Card>false</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>EventsSlot</Name>
+            </Expression>
+            <Expression xsi:type="imgui:TabItemBuilder">
+              <imgui:Name>Flowmeter</imgui:Name>
+              <imgui:Visible>true</imgui:Visible>
+              <imgui:Text>Flowmeter</imgui:Text>
+              <imgui:Flags>None</imgui:Flags>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Flowmeter</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>-1</cored:Top>
+              <cored:Width>0</cored:Width>
+              <cored:Left>-1</cored:Left>
+              <cored:MinHeight>80</cored:MinHeight>
+              <cored:Card>false</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>FlowmeterSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>RigSchema</Name>
+            </Expression>
+            <Expression xsi:type="scr:ExpressionTransform">
+              <scr:Expression>it.Flowmeter != null</scr:Expression>
+            </Expression>
+            <Expression xsi:type="PropertyMapping">
+              <PropertyMappings>
+                <Property Name="Visible" />
+              </PropertyMappings>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>Controls</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>ExperimentSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherVisualizer">
+                      <cored:Visible>true</cored:Visible>
+                      <cored:Running>false</cored:Running>
+                      <cored:StartEnabled>true</cored:StartEnabled>
+                      <cored:StartText>Start calibration</cored:StartText>
+                      <cored:ShowStop>false</cored:ShowStop>
+                      <cored:Status>Ready</cored:Status>
+                      <cored:ShowButtons>true</cored:ShowButtons>
+                      <cored:ShowNotes>false</cored:ShowNotes>
+                      <cored:StatusWidth>120</cored:StatusWidth>
+                      <cored:ShowSession>true</cored:ShowSession>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>SessionSchema</Name>
+                  </Expression>
+                  <Expression xsi:type="scr:ExpressionTransform">
+                    <scr:Expression>new(it.Subject as Subject, it.SessionName as SessionName, iif(it.Experimenter == null, "", String.Join(", ", it.Experimenter.ToArray())) as Experimenter)</scr:Expression>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="Subject" Selector="Subject" />
+                      <Property Name="SessionName" Selector="SessionName" />
+                      <Property Name="Experimenter" Selector="Experimenter" />
+                    </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>RigSchema</Name>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="RigName" Selector="RigName" />
+                      <Property Name="DataPath" Selector="DataDirectory" />
+                    </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>StartExperiment</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="BooleanProperty">
+                      <Value>true</Value>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="Running" />
+                    </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="rx:Merge">
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>StartExperiment</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="StringProperty">
+                      <Value>Calibrating</Value>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>EndExperiment</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="StringProperty">
+                      <Value>Done</Value>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="Status" />
+                    </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="rx:PublishSubject">
+                    <Name>LauncherCommands</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>LauncherCommands</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherCommandOfKind">
+                      <cored:Kind>StartExperiment</cored:Kind>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="rx:Take">
+                      <rx:Count>1</rx:Count>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Unit" />
+                  <Expression xsi:type="MulticastSubject">
+                    <Name>StartExperimentTrigger</Name>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>LauncherCommands</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherCommandOfKind">
+                      <cored:Kind>EndExperiment</cored:Kind>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="rx:Take">
+                      <rx:Count>1</rx:Count>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="BooleanProperty">
+                      <Value>true</Value>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="MulticastSubject">
+                    <Name>EndExperiment</Name>
+                  </Expression>
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="3" Label="Source1" />
+                  <Edge From="3" To="4" Label="Source1" />
+                  <Edge From="4" To="1" Label="Source2" />
+                  <Edge From="5" To="6" Label="Source1" />
+                  <Edge From="6" To="1" Label="Source3" />
+                  <Edge From="7" To="8" Label="Source1" />
+                  <Edge From="8" To="9" Label="Source1" />
+                  <Edge From="9" To="1" Label="Source4" />
+                  <Edge From="11" To="12" Label="Source1" />
+                  <Edge From="12" To="10" Label="Source1" />
+                  <Edge From="13" To="14" Label="Source1" />
+                  <Edge From="14" To="10" Label="Source2" />
+                  <Edge From="10" To="15" Label="Source1" />
+                  <Edge From="15" To="1" Label="Source5" />
+                  <Edge From="1" To="16" Label="Source1" />
+                  <Edge From="16" To="17" Label="Source1" />
+                  <Edge From="18" To="19" Label="Source1" />
+                  <Edge From="19" To="20" Label="Source1" />
+                  <Edge From="20" To="21" Label="Source1" />
+                  <Edge From="21" To="22" Label="Source1" />
+                  <Edge From="23" To="24" Label="Source1" />
+                  <Edge From="24" To="25" Label="Source1" />
+                  <Edge From="25" To="26" Label="Source1" />
+                  <Edge From="26" To="27" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>EventsVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>EventsSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:SoftwareEventVisualizer">
+                      <cored:Visible>true</cored:Visible>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>SoftwareEvent</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>ManipulatorVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>ManipulatorSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="manipdes:AindManipulatorVisualizer">
+                      <manipdes:ShowTitle>false</manipdes:ShowTitle>
+                      <manipdes:Layout>Vertical</manipdes:Layout>
+                      <manipdes:JogPanel>Floating</manipdes:JogPanel>
+                      <manipdes:Name>Manipulator</manipdes:Name>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>Manipulator</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>TaskParametersVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>TaskSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:TableVisualizer">
+                      <cored:Visible>true</cored:Visible>
+                      <cored:FontSize>16</cored:FontSize>
+                      <cored:HideHeader>true</cored:HideHeader>
+                      <cored:IncludeInherited>false</cored:IncludeInherited>
+                      <cored:Inline>false</cored:Inline>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>TaskLogicParameters</Name>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="Item" />
+                    </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="3" Label="Source1" />
+                  <Edge From="3" To="1" Label="Source2" />
+                  <Edge From="1" To="4" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>FlowmeterVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>FlowmeterSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:TableVisualizer">
+                      <cored:Visible>true</cored:Visible>
+                      <cored:FontSize>16</cored:FontSize>
+                      <cored:HideHeader>true</cored:HideHeader>
+                      <cored:IncludeInherited>false</cored:IncludeInherited>
+                      <cored:Inline>false</cored:Inline>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>AlicatFlowmeterEvents</Name>
+                  </Expression>
+                  <Expression xsi:type="MemberSelector">
+                    <Selector>Value</Selector>
+                  </Expression>
+                  <Expression xsi:type="PropertyMapping">
+                    <PropertyMappings>
+                      <Property Name="Item" />
+                    </PropertyMappings>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="3" Label="Source1" />
+                  <Edge From="3" To="4" Label="Source1" />
+                  <Edge From="4" To="1" Label="Source2" />
+                  <Edge From="1" To="5" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="Combinator">
+              <Combinator xsi:type="olf:RecordCalibration">
+                <olf:PidChannel>0</olf:PidChannel>
+              </Combinator>
+            </Expression>
+            <Expression xsi:type="Combinator">
+              <Combinator xsi:type="rx:Zip">
+              </Combinator>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>RigSchema</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>TaskLogicParameters</Name>
+            </Expression>
+            <Expression xsi:type="Combinator">
+              <Combinator xsi:type="olf:CreateCalibrationSchedule">
+              </Combinator>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>CurrentOdorBeingCalibrated</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>SoftwareEvent</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>OlfactometerHubEvents</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>HarpAnalogInputEvents</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>AlicatFlowmeterEvents</Name>
+            </Expression>
+            <Expression xsi:type="scr:ExpressionTransform">
+              <scr:Expression>Convert.ToDouble(it.Value.VolumetricFlowRate)</scr:Expression>
+            </Expression>
+            <Expression xsi:type="rx:BehaviorSubject">
+              <Name>CalibrationRecorder</Name>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>ProgressVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>ProgressSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:CalibrationProgressVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>OdorTableVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>OdorsSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:OdorTableVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>SignalsVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>SignalsSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:CalibrationSignalsVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                      <olf:WindowSeconds>30</olf:WindowSeconds>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>AlignedRepeatsVisualizer</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>AlignedSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="olf:AlignedRepeatsVisualizer">
+                      <olf:Visible>true</olf:Visible>
+                      <olf:CardHeight>110</olf:CardHeight>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>CalibrationRecorder</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="2" To="1" Label="Source2" />
+                  <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>Notes</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>NotesSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherVisualizer">
+                      <cored:Visible>true</cored:Visible>
+                      <cored:Running>true</cored:Running>
+                      <cored:StartEnabled>false</cored:StartEnabled>
+                      <cored:ShowStop>false</cored:ShowStop>
+                      <cored:ShowButtons>false</cored:ShowButtons>
+                      <cored:ShowNotes>true</cored:ShowNotes>
+                      <cored:ShowSession>false</cored:ShowSession>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherCommandOfKind">
+                      <cored:Kind>Annotation</cored:Kind>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="MemberSelector">
+                    <Selector>Text</Selector>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="core:CreateSoftwareEvent">
+                      <core:EventName>Annotations</core:EventName>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="MulticastSubject">
+                    <Name>SoftwareEvent</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="1" To="2" Label="Source1" />
+                  <Edge From="2" To="3" Label="Source1" />
+                  <Edge From="3" To="4" Label="Source1" />
+                  <Edge From="4" To="5" Label="Source1" />
+                  <Edge From="5" To="6" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+          </Nodes>
+          <Edges>
+            <Edge From="0" To="1" Label="Source1" />
+            <Edge From="1" To="2" Label="Source1" />
+            <Edge From="2" To="3" Label="Source1" />
+            <Edge From="4" To="5" Label="Source1" />
+            <Edge From="5" To="6" Label="Source1" />
+            <Edge From="7" To="8" Label="Source1" />
+            <Edge From="8" To="9" Label="Source1" />
+            <Edge From="10" To="11" Label="Source1" />
+            <Edge From="11" To="12" Label="Source1" />
+            <Edge From="13" To="14" Label="Source1" />
+            <Edge From="14" To="15" Label="Source1" />
+            <Edge From="16" To="17" Label="Source1" />
+            <Edge From="17" To="18" Label="Source1" />
+            <Edge From="19" To="20" Label="Source1" />
+            <Edge From="20" To="21" Label="Source1" />
+            <Edge From="22" To="23" Label="Source1" />
+            <Edge From="23" To="24" Label="Source1" />
+            <Edge From="25" To="26" Label="Source1" />
+            <Edge From="26" To="27" Label="Source1" />
+            <Edge From="28" To="29" Label="Source1" />
+            <Edge From="29" To="30" Label="Source1" />
+            <Edge From="30" To="31" Label="Source1" />
+            <Edge From="31" To="32" Label="Source1" />
+            <Edge From="32" To="33" Label="Source1" />
+            <Edge From="30" To="34" Label="Source1" />
+            <Edge From="34" To="35" Label="Source1" />
+            <Edge From="35" To="36" Label="Source1" />
+            <Edge From="37" To="38" Label="Source1" />
+            <Edge From="38" To="39" Label="Source1" />
+            <Edge From="39" To="34" Label="Source2" />
+            <Edge From="47" To="46" Label="Source1" />
+            <Edge From="48" To="46" Label="Source2" />
+            <Edge From="46" To="49" Label="Source1" />
+            <Edge From="49" To="45" Label="Source1" />
+            <Edge From="50" To="45" Label="Source2" />
+            <Edge From="51" To="45" Label="Source3" />
+            <Edge From="52" To="45" Label="Source4" />
+            <Edge From="53" To="45" Label="Source5" />
+            <Edge From="54" To="55" Label="Source1" />
+            <Edge From="55" To="45" Label="Source6" />
+            <Edge From="45" To="56" Label="Source1" />
+          </Edges>
+        </Workflow>
+      </Expression>
+      <Expression xsi:type="WorkflowOutput" />
+    </Nodes>
+    <Edges>
+      <Edge From="0" To="1" Label="Source1" />
+    </Edges>
+  </Workflow>
+</WorkflowBuilder>

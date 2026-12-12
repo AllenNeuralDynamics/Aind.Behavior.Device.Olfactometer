@@ -27,6 +27,7 @@ def make_session(
     pid = pd.Series(0.0, index=time)
     events, modes = [], []
     valve = {d: [] for d, _ in channels}
+    valve.setdefault(0, [])  # only the main olfactometer (device 0) drives the end valve
     target = {d: pd.DataFrame(0.0, index=[0.0], columns=[f"Channel{i}" for i in range(5)]) for d, _ in channels}
     actual = {d: {i: pd.Series(0.0, index=time) for i in range(5)} for d, _ in channels}
 
@@ -42,7 +43,7 @@ def make_session(
                 t_off = t_on + 2
                 pid[(time >= t_on) & (time < t_off)] = 100.0
                 if is_end_valve:
-                    valve[device] += [(t_on, True), (t_off, False)]
+                    valve[0] += [(t_on, True), (t_off, False)]
                 else:
                     target[device].loc[t_on, f"Channel{channel}"] = FLOW
                     target[device].loc[t_off, f"Channel{channel}"] = 0.0
@@ -52,8 +53,10 @@ def make_session(
     for device, transitions in valve.items():
         times, states = zip(*sorted(transitions)) if transitions else ((), ())
         devices[device] = DeviceData(
-            target_flow=target[device].sort_index(),
-            actual_flow=actual[device],
+            target_flow=target[device].sort_index()
+            if device in target
+            else pd.DataFrame(0.0, index=[0.0], columns=[f"Channel{i}" for i in range(5)]),
+            actual_flow=actual[device] if device in actual else {i: pd.Series(0.0, index=time) for i in range(5)},
             end_valve=pd.Series(list(states), index=list(times), dtype=bool),
         )
     return RawSession(
@@ -93,6 +96,12 @@ class ProcessingTests(unittest.TestCase):
         self.assertEqual(set(processed.metrics["mode"]), {"end_valve", "odor_valve"})
         self.assertTrue(np.allclose(processed.metrics["pid_delta"], 100.0))
         self.assertTrue(np.allclose(processed.metrics["flow_mean"], FLOW, rtol=0.01))
+
+    def test_extension_end_valve_comes_from_the_main_olfactometer(self):
+        processed = process(make_session(channels=((1, 0),)))
+        end_valve = [c for c in processed.calibrations if c.mode == "end_valve"]
+        self.assertEqual(len(end_valve[0].repeats), 3)
+        self.assertEqual(failed(processed), set())
 
     def test_extension_keying(self):
         processed = process(make_session(channels=((0, 1), (1, 1), (1, 2))))

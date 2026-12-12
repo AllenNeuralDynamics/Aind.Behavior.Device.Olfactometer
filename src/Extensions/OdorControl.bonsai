@@ -7,7 +7,6 @@
                  xmlns:p2="clr-namespace:;assembly=Extensions"
                  xmlns:scr="clr-namespace:Bonsai.Scripting.Expressions;assembly=Bonsai.Scripting.Expressions"
                  xmlns:scg="clr-namespace:System.Collections.Generic;assembly=mscorlib"
-                 xmlns:gl="clr-namespace:Bonsai.Shaders;assembly=Bonsai.Shaders"
                  xmlns="https://bonsai-rx.org/2018/workflow">
   <Workflow>
     <Nodes>
@@ -345,8 +344,8 @@
                   </Expression>
                   <Expression xsi:type="Unit" />
                   <Expression xsi:type="Combinator">
-                    <Combinator xsi:type="gl:Timer">
-                      <gl:DueTime>PT0.01S</gl:DueTime>
+                    <Combinator xsi:type="rx:Timer">
+                      <rx:DueTime>PT0.02S</rx:DueTime>
                     </Combinator>
                   </Expression>
                   <Expression xsi:type="Unit" />
@@ -462,8 +461,8 @@
                   </Expression>
                   <Expression xsi:type="Unit" />
                   <Expression xsi:type="Combinator">
-                    <Combinator xsi:type="gl:Timer">
-                      <gl:DueTime>PT0.01S</gl:DueTime>
+                    <Combinator xsi:type="rx:Timer">
+                      <rx:DueTime>PT0.02S</rx:DueTime>
                     </Combinator>
                   </Expression>
                   <Expression xsi:type="Unit" />

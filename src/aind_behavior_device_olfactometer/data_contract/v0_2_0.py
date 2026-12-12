@@ -140,6 +140,13 @@ def dataset(
                                     root_path / "behavior/SoftwareEvents/IsEndValveCalibration.json"
                                 ),
                             ),
+                            SoftwareEvents(
+                                name="Annotations",
+                                description="An event emitted whenever an annotation is made during the session.",
+                                reader_params=SoftwareEvents.make_params(
+                                    root_path / "behavior/SoftwareEvents/Annotations.json"
+                                ),
+                            ),
                         ],
                     ),
                     DataStreamCollection(

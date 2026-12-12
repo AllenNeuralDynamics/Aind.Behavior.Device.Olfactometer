@@ -30,6 +30,14 @@ class OlfactometerCalibrationRig(rig.Rig):
 
     @model_validator(mode="after")
     def _validate_olfactometer_configuration(self) -> Self:
+        # The valve that opens is chosen by channel_index, so it must agree with the key the channel is listed under.
+        for index, olfactometer in enumerate([self.harp_olfactometer, *self.harp_olfactometer_extension]):
+            for key, channel in olfactometer.calibration.channel_config.items():
+                if int(key) != int(channel.channel_index):
+                    raise ValueError(
+                        f"Olfactometer {index}: channel {int(key)} has channel_index {int(channel.channel_index)}. They must match."
+                    )
+
         for olfactometer in self.harp_olfactometer_extension:
             for channel in olfactometer.calibration.channel_config.values():
                 if channel.channel_type != oc.OlfactometerChannelType.ODOR:
