@@ -53,7 +53,9 @@ def make_session(
     for device, transitions in valve.items():
         times, states = zip(*sorted(transitions)) if transitions else ((), ())
         devices[device] = DeviceData(
-            target_flow=target[device].sort_index() if device in target else pd.DataFrame(0.0, index=[0.0], columns=[f"Channel{i}" for i in range(5)]),
+            target_flow=target[device].sort_index()
+            if device in target
+            else pd.DataFrame(0.0, index=[0.0], columns=[f"Channel{i}" for i in range(5)]),
             actual_flow=actual[device] if device in actual else {i: pd.Series(0.0, index=time) for i in range(5)},
             end_valve=pd.Series(list(states), index=list(times), dtype=bool),
         )

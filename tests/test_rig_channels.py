@@ -22,7 +22,9 @@ class RigChannelIndexTests(unittest.TestCase):
 
     def test_extension_channel_index_must_match_its_key(self):
         rig = _make_rig().model_dump()
-        rig["harp_olfactometer_extension"][0]["calibration"]["channel_config"][olf.OlfactometerChannel.Channel2]["channel_index"] = 1
+        rig["harp_olfactometer_extension"][0]["calibration"]["channel_config"][olf.OlfactometerChannel.Channel2][
+            "channel_index"
+        ] = 1
         with self.assertRaisesRegex(ValidationError, "channel_index"):
             type(_make_rig()).model_validate(rig)
 
