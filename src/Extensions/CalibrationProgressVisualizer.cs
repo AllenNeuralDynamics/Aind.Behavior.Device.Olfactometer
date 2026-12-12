@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Numerics;
 using System.Reactive.Linq;
@@ -63,7 +63,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             if (info != null)
             {
                 ImGui.SameLine();
-                ImGuiWidgets.ColoredText(ImGuiWidgets.Muted, "Olf " + info.Key.Olfactometer + " · Ch" + info.Key.Channel);
+                ImGuiWidgets.ColoredText(ImGuiWidgets.Muted, info.Key.LongName);
                 ImGui.SameLine();
                 ImGui.TextUnformatted(info.DisplayName);
                 ImGui.SameLine();

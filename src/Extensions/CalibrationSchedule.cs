@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Reactive.Linq;
@@ -40,6 +40,12 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
         public override string ToString()
         {
             return Olfactometer + "·" + Channel;
+        }
+
+        /// <summary>The label used where there is room, e.g. "Olfactometer: 0  Odor: 1".</summary>
+        public string LongName
+        {
+            get { return "Olfactometer: " + Olfactometer + "  Odor: " + Channel; }
         }
     }
 

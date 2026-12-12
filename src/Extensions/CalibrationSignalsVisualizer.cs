@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Numerics;
@@ -79,6 +79,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             var intervals = new List<OpenInterval>();
             var labels = new List<TimeLabel>();
             string odorName = "odor";
+            string odorLabel = "Odor";
             lock (recorder.Sync)
             {
                 now = recorder.LatestTime;
@@ -93,7 +94,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
                 flowmeter = recorder.Flowmeter;
                 hasFlowmeter = recorder.HasFlowmeter;
                 hasOdor = recorder.HasOdor;
-                if (hasOdor) odorName = recorder.CurrentOdor.ToString();
+                if (hasOdor) { odorName = recorder.CurrentOdor.ToString(); odorLabel = recorder.CurrentOdor.LongName; }
             }
 
             var avail = ImGui.GetContentRegionAvail();
@@ -148,8 +149,8 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
                 ImGui.TableSetupColumn("Measured");
                 ImGui.TableSetupColumn("Δ");
                 ImGui.TableHeadersRow();
-                FlowRow(hasOdor ? "Odor " + odorName : "Odor", Last(odorTarget), Last(odor));
-                FlowRow("Carrier 0·3", Last(carrierTarget), Last(carrier));
+                FlowRow(odorLabel, Last(odorTarget), Last(odor));
+                FlowRow("Olfactometer: 0  Carrier", Last(carrierTarget), Last(carrier));
                 if (hasFlowmeter)
                 {
                     var total = Last(odorTarget) + Last(carrierTarget);
