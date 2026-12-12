@@ -345,7 +345,7 @@
                   <Expression xsi:type="Unit" />
                   <Expression xsi:type="Combinator">
                     <Combinator xsi:type="rx:Timer">
-                      <rx:DueTime>PT0.01S</rx:DueTime>
+                      <rx:DueTime>PT0.02S</rx:DueTime>
                     </Combinator>
                   </Expression>
                   <Expression xsi:type="Unit" />
@@ -462,7 +462,7 @@
                   <Expression xsi:type="Unit" />
                   <Expression xsi:type="Combinator">
                     <Combinator xsi:type="rx:Timer">
-                      <rx:DueTime>PT0.01S</rx:DueTime>
+                      <rx:DueTime>PT0.02S</rx:DueTime>
                     </Combinator>
                   </Expression>
                   <Expression xsi:type="Unit" />
