@@ -90,12 +90,28 @@
               <Name>MainTick</Name>
             </Expression>
             <Expression xsi:type="cored:ImGuiRegionBuilder">
-              <cored:Name>Task</cored:Name>
+              <cored:Name>Manipulator</cored:Name>
               <cored:Visible>true</cored:Visible>
-              <cored:Height>0.22</cored:Height>
+              <cored:Height>0</cored:Height>
               <cored:Top>0.5</cored:Top>
               <cored:Width>0.24</cored:Width>
               <cored:Left>0</cored:Left>
+              <cored:MinHeight>200</cored:MinHeight>
+              <cored:Card>true</cored:Card>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject">
+              <Name>ManipulatorSlot</Name>
+            </Expression>
+            <Expression xsi:type="SubscribeSubject">
+              <Name>MainTick</Name>
+            </Expression>
+            <Expression xsi:type="cored:ImGuiRegionBuilder">
+              <cored:Name>Task</cored:Name>
+              <cored:Visible>true</cored:Visible>
+              <cored:Height>0</cored:Height>
+              <cored:Top>0.72</cored:Top>
+              <cored:Width>0</cored:Width>
+              <cored:Left>0.8</cored:Left>
               <cored:MinHeight>80</cored:MinHeight>
               <cored:Card>true</cored:Card>
             </Expression>
@@ -142,8 +158,8 @@
               <cored:Visible>true</cored:Visible>
               <cored:Height>0</cored:Height>
               <cored:Top>0.72</cored:Top>
-              <cored:Width>0</cored:Width>
-              <cored:Left>0.62</cored:Left>
+              <cored:Width>0.2</cored:Width>
+              <cored:Left>0.6</cored:Left>
               <cored:MinHeight>120</cored:MinHeight>
               <cored:Card>true</cored:Card>
             </Expression>
@@ -158,8 +174,8 @@
               <cored:Visible>true</cored:Visible>
               <cored:Height>0</cored:Height>
               <cored:Top>0.72</cored:Top>
-              <cored:Width>0.62</cored:Width>
-              <cored:Left>0</cored:Left>
+              <cored:Width>0.36</cored:Width>
+              <cored:Left>0.24</cored:Left>
               <cored:MinHeight>120</cored:MinHeight>
               <cored:Card>true</cored:Card>
             </Expression>
@@ -186,25 +202,6 @@
             </Expression>
             <Expression xsi:type="rx:PublishSubject">
               <Name>EventsSlot</Name>
-            </Expression>
-            <Expression xsi:type="imgui:TabItemBuilder">
-              <imgui:Name>Manipulator</imgui:Name>
-              <imgui:Visible>true</imgui:Visible>
-              <imgui:Text>Manipulator</imgui:Text>
-              <imgui:Flags>None</imgui:Flags>
-            </Expression>
-            <Expression xsi:type="cored:ImGuiRegionBuilder">
-              <cored:Name>Manipulator</cored:Name>
-              <cored:Visible>true</cored:Visible>
-              <cored:Height>0</cored:Height>
-              <cored:Top>-1</cored:Top>
-              <cored:Width>0</cored:Width>
-              <cored:Left>-1</cored:Left>
-              <cored:MinHeight>80</cored:MinHeight>
-              <cored:Card>false</cored:Card>
-            </Expression>
-            <Expression xsi:type="rx:PublishSubject">
-              <Name>ManipulatorSlot</Name>
             </Expression>
             <Expression xsi:type="imgui:TabItemBuilder">
               <imgui:Name>Flowmeter</imgui:Name>
@@ -717,13 +714,12 @@
             <Edge From="23" To="24" Label="Source1" />
             <Edge From="25" To="26" Label="Source1" />
             <Edge From="26" To="27" Label="Source1" />
-            <Edge From="27" To="28" Label="Source1" />
             <Edge From="28" To="29" Label="Source1" />
             <Edge From="29" To="30" Label="Source1" />
-            <Edge From="27" To="31" Label="Source1" />
+            <Edge From="30" To="31" Label="Source1" />
             <Edge From="31" To="32" Label="Source1" />
             <Edge From="32" To="33" Label="Source1" />
-            <Edge From="27" To="34" Label="Source1" />
+            <Edge From="30" To="34" Label="Source1" />
             <Edge From="34" To="35" Label="Source1" />
             <Edge From="35" To="36" Label="Source1" />
             <Edge From="37" To="38" Label="Source1" />
