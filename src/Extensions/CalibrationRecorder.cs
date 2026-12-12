@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Reactive.Disposables;
@@ -77,6 +77,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
 
         readonly List<double> t = new List<double>();
         readonly List<double> v = new List<double>();
+        double[] frozenTimes, frozenValues, frozenNormalized;
 
         public RepeatTrace(double onset)
         {
@@ -90,7 +91,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
         public double Peak { get; private set; }
         public double T50 { get; private set; }
 
-        internal void Add(double time, double value)
+        public void Add(double time, double value)
         {
             if (Complete) return;
             var rel = time - Onset;
@@ -104,20 +105,54 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             v.Add(value);
         }
 
-        internal void Finish()
+        public void Finish()
         {
             if (Complete) return;
             Complete = true;
+            // A finished trace never changes again: keep one copy for every frame to share.
+            frozenTimes = t.ToArray();
+            frozenValues = v.ToArray();
             double peak, t50;
-            PeakAndT50(t.ToArray(), v.ToArray(), 0, out peak, out t50);
+            PeakAndT50(frozenTimes, frozenValues, 0, out peak, out t50);
             Peak = peak;
             T50 = t50;
         }
 
         public void Copy(out double[] times, out double[] values)
         {
+            if (Complete)
+            {
+                times = frozenTimes;
+                values = frozenValues;
+                return;
+            }
             times = t.ToArray();
             values = v.ToArray();
+        }
+
+        /// <summary>The trace minus its pre-onset baseline, divided by its peak.</summary>
+        public double[] CopyNormalized()
+        {
+            if (Complete && frozenNormalized != null) return frozenNormalized;
+            double[] times, values;
+            Copy(out times, out values);
+            var result = Normalize(times, values);
+            if (Complete) frozenNormalized = result;
+            return result;
+        }
+
+        static double[] Normalize(double[] t, double[] v)
+        {
+            double peak, t50;
+            PeakAndT50(t, v, 0, out peak, out t50);
+            double sum = 0;
+            int n = 0;
+            for (int i = 0; i < t.Length; i++) if (t[i] < 0) { sum += v[i]; n++; }
+            var baseline = n > 0 ? sum / n : 0;
+            var scale = double.IsNaN(peak) || Math.Abs(peak) < 1e-12 ? 1 : peak;
+            var result = new double[v.Length];
+            for (int i = 0; i < v.Length; i++) result[i] = (v[i] - baseline) / scale;
+            return result;
         }
 
         /// <summary>

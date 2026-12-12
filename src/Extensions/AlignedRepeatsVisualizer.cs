@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Numerics;
@@ -104,6 +104,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
                     {
                         double[] t, v;
                         repeat.Copy(out t, out v);
+                        if (normalize) v = repeat.CopyNormalized();
                         card.T.Add(t);
                         card.V.Add(v);
                         if (repeat.Complete)
@@ -113,14 +114,6 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
                         }
                     }
                     cards.Add(card);
-                }
-            }
-
-            if (normalize)
-            {
-                foreach (var card in cards)
-                {
-                    for (int i = 0; i < card.V.Count; i++) card.V[i] = Normalize(card.T[i], card.V[i]);
                 }
             }
 
@@ -223,19 +216,6 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             return n > 0 ? sum / n : double.NaN;
         }
 
-        static double[] Normalize(double[] t, double[] v)
-        {
-            double peak, t50;
-            RepeatTrace.PeakAndT50(t, v, 0, out peak, out t50);
-            double sum = 0;
-            int n = 0;
-            for (int i = 0; i < t.Length; i++) if (t[i] < 0) { sum += v[i]; n++; }
-            var baseline = n > 0 ? sum / n : 0;
-            var scale = double.IsNaN(peak) || Math.Abs(peak) < 1e-12 ? 1 : peak;
-            var result = new double[v.Length];
-            for (int i = 0; i < v.Length; i++) result[i] = (v[i] - baseline) / scale;
-            return result;
-        }
 
         static unsafe void ShadeOn(double timeOn)
         {
