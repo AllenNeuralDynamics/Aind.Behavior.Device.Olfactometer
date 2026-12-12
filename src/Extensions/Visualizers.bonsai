@@ -7,6 +7,7 @@
                  xmlns:ui="clr-namespace:Bonsai.Design;assembly=Bonsai.Design"
                  xmlns:cored="clr-namespace:AllenNeuralDynamics.Core.Design;assembly=AllenNeuralDynamics.Core.Design"
                  xmlns:manipdes="clr-namespace:AllenNeuralDynamics.AindManipulator.Design;assembly=AllenNeuralDynamics.AindManipulator.Design"
+                 xmlns:core="clr-namespace:AllenNeuralDynamics.Core;assembly=AllenNeuralDynamics.Core"
                  xmlns:olf="clr-namespace:AllenNeuralDynamics.OlfactometerCalibration;assembly=Extensions"
                  xmlns="https://bonsai-rx.org/2018/workflow">
   <Workflow>
@@ -646,6 +647,52 @@
                   <Edge From="0" To="1" Label="Source1" />
                   <Edge From="2" To="1" Label="Source2" />
                   <Edge From="1" To="3" Label="Source1" />
+                </Edges>
+              </Workflow>
+            </Expression>
+            <Expression xsi:type="rx:Defer">
+              <Name>Notes</Name>
+              <Workflow>
+                <Nodes>
+                  <Expression xsi:type="SubscribeSubject">
+                    <Name>NotesSlot</Name>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherVisualizer">
+                      <cored:Visible>true</cored:Visible>
+                      <cored:Running>true</cored:Running>
+                      <cored:StartEnabled>false</cored:StartEnabled>
+                      <cored:ShowStop>false</cored:ShowStop>
+                      <cored:ShowButtons>false</cored:ShowButtons>
+                      <cored:ShowNotes>true</cored:ShowNotes>
+                      <cored:ShowSession>false</cored:ShowSession>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="cored:LauncherCommandOfKind">
+                      <cored:Kind>Annotation</cored:Kind>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="MemberSelector">
+                    <Selector>Text</Selector>
+                  </Expression>
+                  <Expression xsi:type="Combinator">
+                    <Combinator xsi:type="core:CreateSoftwareEvent">
+                      <core:EventName>Annotations</core:EventName>
+                    </Combinator>
+                  </Expression>
+                  <Expression xsi:type="MulticastSubject">
+                    <Name>SoftwareEvent</Name>
+                  </Expression>
+                  <Expression xsi:type="WorkflowOutput" />
+                </Nodes>
+                <Edges>
+                  <Edge From="0" To="1" Label="Source1" />
+                  <Edge From="1" To="2" Label="Source1" />
+                  <Edge From="2" To="3" Label="Source1" />
+                  <Edge From="3" To="4" Label="Source1" />
+                  <Edge From="4" To="5" Label="Source1" />
+                  <Edge From="5" To="6" Label="Source1" />
                 </Edges>
               </Workflow>
             </Expression>
