@@ -77,7 +77,8 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
 
         readonly List<double> t = new List<double>();
         readonly List<double> v = new List<double>();
-        double[] frozenTimes, frozenValues, frozenNormalized;
+        double[] frozenTimes, frozenValues, frozenSubtracted;
+        double frozenSubtractedWindow = double.NaN;
 
         public RepeatTrace(double onset)
         {
@@ -130,28 +131,33 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             values = v.ToArray();
         }
 
-        /// <summary>The trace minus its pre-onset baseline, divided by its peak.</summary>
-        public double[] CopyNormalized()
+        /// <summary>
+        /// The trace minus its baseline: the mean of the samples in the <paramref name="windowSeconds"/>
+        /// before the valve toggle, so every repeat starts at 0.
+        /// </summary>
+        public double[] CopyBaselineSubtracted(double windowSeconds)
         {
-            if (Complete && frozenNormalized != null) return frozenNormalized;
+            if (Complete && frozenSubtracted != null && frozenSubtractedWindow == windowSeconds) return frozenSubtracted;
             double[] times, values;
             Copy(out times, out values);
-            var result = Normalize(times, values);
-            if (Complete) frozenNormalized = result;
+            var result = SubtractBaseline(times, values, windowSeconds);
+            if (Complete)
+            {
+                frozenSubtracted = result;
+                frozenSubtractedWindow = windowSeconds;
+            }
             return result;
         }
 
-        static double[] Normalize(double[] t, double[] v)
+        static double[] SubtractBaseline(double[] t, double[] v, double windowSeconds)
         {
-            double peak, t50;
-            PeakAndT50(t, v, 0, out peak, out t50);
             double sum = 0;
             int n = 0;
-            for (int i = 0; i < t.Length; i++) if (t[i] < 0) { sum += v[i]; n++; }
+            for (int i = 0; i < t.Length; i++) if (t[i] < 0 && t[i] >= -windowSeconds) { sum += v[i]; n++; }
+            // No samples in the window yet (the trace has just started): leave the values as they are.
             var baseline = n > 0 ? sum / n : 0;
-            var scale = double.IsNaN(peak) || Math.Abs(peak) < 1e-12 ? 1 : peak;
             var result = new double[v.Length];
-            for (int i = 0; i < v.Length; i++) result[i] = (v[i] - baseline) / scale;
+            for (int i = 0; i < v.Length; i++) result[i] = v[i] - baseline;
             return result;
         }
 

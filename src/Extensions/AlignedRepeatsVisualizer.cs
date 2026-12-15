@@ -30,9 +30,30 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             set { cardHeight = Math.Max(40, value); }
         }
 
+        double baselineMilliseconds = 200;
+        [Description("With baseline subtraction on, the mean PID over this many milliseconds before each valve toggle is subtracted from that repeat (1 to 500 ms).")]
+        public double BaselineMilliseconds
+        {
+            get { return baselineMilliseconds; }
+            set { baselineMilliseconds = ClampBaseline(value); }
+        }
+
+        bool subtractBaseline;
+        [Description("Whether each repeat is drawn minus its baseline (see BaselineMilliseconds), so every trace starts at 0.")]
+        public bool SubtractBaseline
+        {
+            get { return subtractBaseline; }
+            set { subtractBaseline = value; }
+        }
+
+        static double ClampBaseline(double value)
+        {
+            if (double.IsNaN(value)) return 200;
+            return Math.Max(1, Math.Min(RepeatTrace.Before * 1000, Math.Round(Math.Abs(value))));
+        }
+
         bool follow = true;
         bool sharedY;
-        bool normalize;
         int selectionVersion;
         long followedCard = -1;
 
@@ -77,7 +98,16 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             ImGui.SameLine();
             ImGui.Checkbox("shared y", ref sharedY);
             ImGui.SameLine();
-            ImGui.Checkbox("normalize", ref normalize);
+            ImGui.Checkbox("subtract baseline", ref subtractBaseline);
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Subtract from each repeat its mean PID over the window before the valve toggle, so every trace starts at 0.");
+            ImGui.SameLine();
+            ImGui.BeginDisabled(!subtractBaseline);
+            ImGui.SetNextItemWidth(ImGuiDpi.Px(64f));
+            var ms = BaselineMilliseconds;
+            ImGui.InputDouble("##BaselineMs", ref ms, 0, 0, "%.0f ms");
+            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip("Baseline window before each valve toggle (1 to " + (RepeatTrace.Before * 1000).ToString("0") + " ms). Click to edit.");
+            if (ImGui.IsItemDeactivatedAfterEdit()) BaselineMilliseconds = ms;
+            ImGui.EndDisabled();
             Strip(recorder, phase);
             ImGui.EndTabItem();
         }
@@ -104,7 +134,7 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
                     {
                         double[] t, v;
                         repeat.Copy(out t, out v);
-                        if (normalize) v = repeat.CopyNormalized();
+                        if (subtractBaseline) v = repeat.CopyBaselineSubtracted(BaselineMilliseconds / 1000.0);
                         card.T.Add(t);
                         card.V.Add(v);
                         if (repeat.Complete)
