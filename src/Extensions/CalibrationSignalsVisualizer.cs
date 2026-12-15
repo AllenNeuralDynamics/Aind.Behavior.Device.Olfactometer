@@ -35,6 +35,33 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             set { windowSeconds = ClampWindow(value); }
         }
 
+        bool pidAutoScale = true;
+        [Description("Whether the PID axis fits the visible trace on every frame. Turn off to use PidMin and PidMax.")]
+        public bool PidAutoScale
+        {
+            get { return pidAutoScale; }
+            set { pidAutoScale = value; }
+        }
+
+        double pidMin = 0;
+        [Description("The bottom of the PID axis when PidAutoScale is off.")]
+        public double PidMin
+        {
+            get { return pidMin; }
+            set { if (!double.IsNaN(value)) pidMin = value; }
+        }
+
+        double pidMax = 4000;
+        [Description("The top of the PID axis when PidAutoScale is off.")]
+        public double PidMax
+        {
+            get { return pidMax; }
+            set { if (!double.IsNaN(value)) pidMax = value; }
+        }
+
+        // The limits the PID axis showed on the last frame, so turning auto off keeps the current view.
+        double shownPidMin = double.NaN, shownPidMax = double.NaN;
+
         static double ClampWindow(double value)
         {
             if (double.IsNaN(value)) return 30;
@@ -107,7 +134,9 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
                 plotted = true;
                 ImPlot.SetupAxis(ImAxis.X1, (string)null, ImPlotAxisFlags.NoTickLabels);
                 ImPlot.SetupAxisLimits(ImAxis.X1, now - window, now, ImPlotCond.Always);
-                ImPlot.SetupAxis(ImAxis.Y1, "PID", ImPlotAxisFlags.AutoFit);
+                var fixedPid = !PidAutoScale && PidMax > PidMin;
+                ImPlot.SetupAxis(ImAxis.Y1, "PID", fixedPid ? ImPlotAxisFlags.None : ImPlotAxisFlags.AutoFit);
+                if (fixedPid) ImPlot.SetupAxisLimits(ImAxis.Y1, PidMin, PidMax, ImPlotCond.Always);
                 ImPlot.SetupAxis(ImAxis.Y2, "ml/min", ImPlotAxisFlags.AutoFit | ImPlotAxisFlags.Opposite);
                 ImPlot.SetupAxis(ImAxis.Y3, (string)null, ImPlotAxisFlags.NoDecorations | ImPlotAxisFlags.Lock);
                 ImPlot.SetupAxisLimits(ImAxis.Y3, 0, 1, ImPlotCond.Always);
@@ -135,19 +164,24 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
 
                 ImPlot.SetAxes(ImAxis.X1, ImAxis.Y1);
                 PlotHelpers.Line("PID", pid.T, pid.V, PidColor, 1.6f);
+                var limits = ImPlot.GetPlotLimits(ImAxis.X1, ImAxis.Y1);
+                shownPidMin = limits.Y.Min;
+                shownPidMax = limits.Y.Max;
                 plotPos = ImPlot.GetPlotPos();
                 plotSize = ImPlot.GetPlotSize();
                 ImPlot.EndPlot();
             }
             if (plotted) WindowBox(plotPos, plotSize);
 
-            var flags = ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp;
+            // Fixed column weights: with SizingStretchProp the widths follow the content, so the
+            // columns shifted every time a number changed width.
+            var flags = ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchSame;
             if (ImGui.BeginTable("##Setpoints", 4, flags))
             {
-                ImGui.TableSetupColumn("Flow (ml/min)");
-                ImGui.TableSetupColumn("Setpoint");
-                ImGui.TableSetupColumn("Measured");
-                ImGui.TableSetupColumn("Δ");
+                ImGui.TableSetupColumn("Flow (ml/min)", ImGuiTableColumnFlags.WidthStretch, 2.4f);
+                ImGui.TableSetupColumn("Setpoint", ImGuiTableColumnFlags.WidthStretch, 1f);
+                ImGui.TableSetupColumn("Measured", ImGuiTableColumnFlags.WidthStretch, 1f);
+                ImGui.TableSetupColumn("Δ", ImGuiTableColumnFlags.WidthStretch, 1f);
                 ImGui.TableHeadersRow();
                 FlowRow(odorLabel, Last(odorTarget), Last(odor));
                 FlowRow("Olfactometer: 0  Carrier", Last(carrierTarget), Last(carrier));
@@ -213,8 +247,49 @@ namespace AllenNeuralDynamics.OlfactometerCalibration
             if (ImGui.IsItemDeactivatedAfterEdit()) WindowSeconds = seconds;
             ImGui.SameLine();
             ImGuiWidgets.ColoredText(ImGuiWidgets.Muted, "now");
+            PidScaleControls(plotPos, plotSize);
             ImGui.SetCursorScreenPos(after);
             ImGui.Dummy(new Vector2(0, ImGui.GetFrameHeight()));
+        }
+
+        // The PID axis range, right-aligned on the same line as the window box: "auto" fits the
+        // trace on every frame; unticked, the axis stays at min..max (seeded from the current view).
+        void PidScaleControls(Vector2 plotPos, Vector2 plotSize)
+        {
+            var boxWidth = ImGuiDpi.Px(64f);
+            // Bonsai's script compiler cannot read ImGui.GetStyle() spacing (ref returns), so use the default style's.
+            var spacing = ImGuiDpi.Px(8f);
+            var auto = PidAutoScale;
+            var width = ImGui.CalcTextSize("PID y").X + spacing
+                + ImGui.GetFrameHeight() + ImGuiDpi.Px(4f) + ImGui.CalcTextSize("auto").X;
+            if (!auto) width += 2 * (spacing + boxWidth) + spacing + ImGui.CalcTextSize("to").X;
+            ImGui.SameLine();
+            ImGui.SetCursorScreenPos(new Vector2(plotPos.X + plotSize.X - width, ImGui.GetCursorScreenPos().Y));
+            ImGuiWidgets.ColoredText(ImGuiWidgets.Muted, "PID y");
+            ImGui.SameLine();
+            if (ImGui.Checkbox("auto##PidAuto", ref auto))
+            {
+                if (!auto && !double.IsNaN(shownPidMin) && shownPidMax > shownPidMin)
+                {
+                    PidMin = Math.Round(shownPidMin, 3);
+                    PidMax = Math.Round(shownPidMax, 3);
+                }
+                PidAutoScale = auto;
+            }
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Fit the PID axis to the trace on every frame. Untick to hold it at a fixed range.");
+            if (auto) return;
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(boxWidth);
+            var min = PidMin;
+            ImGui.InputDouble("##PidMin", ref min, 0, 0, "%.4g");
+            if (ImGui.IsItemDeactivatedAfterEdit() && min < PidMax) PidMin = min;
+            ImGui.SameLine();
+            ImGuiWidgets.ColoredText(ImGuiWidgets.Muted, "to");
+            ImGui.SameLine();
+            ImGui.SetNextItemWidth(boxWidth);
+            var max = PidMax;
+            ImGui.InputDouble("##PidMax", ref max, 0, 0, "%.4g");
+            if (ImGui.IsItemDeactivatedAfterEdit() && max > PidMin) PidMax = max;
         }
     }
 

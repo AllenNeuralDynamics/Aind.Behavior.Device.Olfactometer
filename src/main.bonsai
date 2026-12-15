@@ -90,6 +90,12 @@
             <Expression xsi:type="rx:BehaviorSubject" TypeArguments="p3:SoftwareEvent">
               <rx:Name>SoftwareEvent</rx:Name>
             </Expression>
+            <Expression xsi:type="rx:BehaviorSubject" TypeArguments="sys:Boolean">
+              <rx:Name>CalibrationFinished</rx:Name>
+            </Expression>
+            <Expression xsi:type="rx:PublishSubject" TypeArguments="sys:Boolean">
+              <rx:Name>EndExperiment</rx:Name>
+            </Expression>
           </Nodes>
           <Edges>
             <Edge From="0" To="1" Label="Source1" />
@@ -108,12 +114,12 @@
         </Combinator>
       </Expression>
       <Expression xsi:type="Combinator">
-        <Combinator xsi:type="rx:Delay">
-          <rx:DueTime>PT5S</rx:DueTime>
+        <Combinator xsi:type="BooleanProperty">
+          <Value>true</Value>
         </Combinator>
       </Expression>
-      <Expression xsi:type="rx:PublishSubject">
-        <Name>EndExperiment</Name>
+      <Expression xsi:type="MulticastSubject">
+        <Name>CalibrationFinished</Name>
       </Expression>
       <Expression xsi:type="SubscribeSubject">
         <Name>StartExperiment</Name>
@@ -123,11 +129,11 @@
       </Expression>
       <Expression xsi:type="IncludeWorkflow" Path="Extensions\Logging.bonsai" />
       <Expression xsi:type="SubscribeSubject">
-        <Name>EndExperiment</Name>
+        <Name>CalibrationFinished</Name>
       </Expression>
       <Expression xsi:type="Combinator">
         <Combinator xsi:type="rx:Delay">
-          <rx:DueTime>PT0S</rx:DueTime>
+          <rx:DueTime>PT5S</rx:DueTime>
         </Combinator>
       </Expression>
       <Expression xsi:type="Combinator">
