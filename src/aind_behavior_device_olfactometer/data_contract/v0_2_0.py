@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from aind_behavior_services.session import Session
-from contraqctor.contract import Collection, Dataset
+from contraqctor.contract import Collection, Dataset, optional
 from contraqctor.contract.harp import (
     DeviceYmlByFile,
     HarpDevice,
@@ -42,10 +42,12 @@ class SoftwareEventStreams(Collection):
         name="IsEndValveCalibration",
         description="Whether the calibration is running in end-valve mode or not.",
     )
-    annotations = SoftwareEvents(
-        "Annotations.json",
-        name="Annotations",
-        description="An event emitted whenever an annotation is made during the session.",
+    annotations = optional(
+        SoftwareEvents(
+            "Annotations.json",
+            name="Annotations",
+            description="An event emitted whenever an annotation is made during the session.",
+        )
     )
 
 
