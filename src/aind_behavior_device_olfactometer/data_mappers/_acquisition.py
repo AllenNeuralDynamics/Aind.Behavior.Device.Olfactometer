@@ -15,6 +15,7 @@ from aind_data_schema_models.modalities import Modality
 from clabe.apps import BonsaiApp
 from clabe.data_mapper import aind_data_schema as ads
 from clabe.data_mapper import helpers as data_mapper_helpers
+from contraqctor.contract import DataStream
 from pydantic import AwareDatetime
 
 from .. import __semver__
@@ -205,7 +206,7 @@ class AindAcquisitionDataMapper(ads.AindDataSchemaSessionDataMapper):
             olfactometers.append((olfactometer_extension_name(index), extension))
         return olfactometers
 
-    def _relative(self, stream) -> str:
+    def _relative(self, stream: DataStream) -> str:
         """Path of a metadata file relative to the session folder, as ``./behavior/Logs/<file>``."""
         return "./" + Path(stream.resolved_path).relative_to(self._data_path).as_posix()
 
