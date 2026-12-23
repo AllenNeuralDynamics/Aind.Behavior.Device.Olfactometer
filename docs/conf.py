@@ -6,6 +6,8 @@
 import os
 import sys
 
+from contraqctor.contract.render import to_html
+
 import aind_behavior_device_olfactometer.data_contract as contract
 import aind_behavior_device_olfactometer.rig
 import aind_behavior_device_olfactometer.task_logic
@@ -81,4 +83,4 @@ def linkcode_resolve(domain, info):
 # -- Dataset rendering
 
 with open("_static/dataset.html", "w", encoding="utf-8") as f:
-    f.write(contract.render_dataset(version=aind_behavior_device_olfactometer.__semver__))
+    f.write(to_html(contract.versions.describe(contract.versions.latest.version)))
