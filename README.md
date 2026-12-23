@@ -75,6 +75,12 @@ Once an experiment is collected, the primary data quality-control script can be 
 uv run device-olfactometer data-qc <path-to-data-dir>
 ```
 
+To save the results (`results.json` and an `assets/` folder with the figures), add `--output-path`:
+
+```powershell
+uv run device-olfactometer data-qc <path-to-data-dir> --output-path <results-folder>
+```
+
 ## 🗂️ AIND metadata mapping
 
 After a calibration session is collected, `acquisition.json`, `instrument.json` and `subject.json`

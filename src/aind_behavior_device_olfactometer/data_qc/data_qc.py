@@ -1,21 +1,17 @@
-import argparse
-import typing as t
 from functools import cached_property
-from pathlib import Path
 
-import matplotlib.pyplot as plt
 from contraqctor import contract, qc
 from contraqctor.contract.harp import HarpDevice
-from contraqctor.qc._context_extensions import ContextExportableObj
+from matplotlib.figure import Figure  # never pyplot: the QC runs headless on rig PCs
 
 from ..analysis import ProcessedSession, process
-from ..data_contract import dataset
+from ..data_contract.v0_2_0 import OlfactometerDataset
 from ._adapter import raw_session_from_dataset
 from ._plot import plot_channel
 
 
 class DeviceOlfactometerQcSuite(qc.Suite):
-    def __init__(self, dataset: contract.Dataset):
+    def __init__(self, dataset: OlfactometerDataset):
         self.dataset = dataset
 
     @cached_property
@@ -50,87 +46,52 @@ class DeviceOlfactometerQcSuite(qc.Suite):
         return self.pass_test(
             None,
             f"Generated calibration plots for {len(figs)} channel(s).",
-            context=ContextExportableObj.as_context(figs),
+            # One artifact per figure: the results writer saves each ContextExportableObj in the context.
+            context={name: qc.ContextExportableObj(fig) for name, fig in figs.items()},
         )
 
 
-def make_channel_figures(processed: ProcessedSession) -> list[plt.Figure]:
+def make_channel_figures(processed: ProcessedSession) -> dict[str, Figure]:
     channels: dict[tuple[int, int], list] = {}
     for cal in processed.calibrations:
         channels.setdefault((cal.device_index, cal.channel_index), []).append(cal)
-    figs = []
-    for calibrations in channels.values():
+    figs = {}
+    for (device, channel), calibrations in channels.items():
         fig, _ = plot_channel(calibrations, processed.raw.task_parameters.n_repeats_per_stimulus)
         fig.set_size_inches(10, 6)
-        figs.append(fig)
+        figs[f"device{device}_channel{channel}"] = fig
     return figs
 
 
-def make_qc_runner(dataset: contract.Dataset) -> qc.Runner:
+def make_qc_runner(dataset: OlfactometerDataset) -> qc.Runner:
     _runner = qc.Runner()
     dataset.load_all(strict=False)
-    exclude: list[contract.DataStream] = []
+    behavior = dataset.behavior
 
     # Exclude commands to Harp boards as these are tested separately
-    for cmd in dataset["Behavior"]["HarpCommands"]:
-        for stream in cmd:
-            if isinstance(stream, contract.harp.HarpRegister):
-                exclude.append(stream)
+    exclude: list[contract.DataStream] = [
+        stream for cmd in behavior.harp_commands for stream in cmd if isinstance(stream, contract.harp.HarpRegister)
+    ]
 
     # Add the outcome of the dataset loading step to the automatic qc
     _runner.add_suite(qc.contract.ContractTestSuite(dataset.collect_errors(), exclude=exclude), group="Data contract")
 
-    # Add Harp tests for ALL Harp devices in the dataset
-    for stream in (_r := dataset["Behavior"]):
-        if isinstance(stream, HarpDevice):
-            commands = t.cast(HarpDevice, _r["HarpCommands"][stream.name])
-            _runner.add_suite(qc.harp.HarpDeviceTestSuite(stream, commands), stream.name)
+    # Harp tests for every Harp device, including the olfactometer extensions (their number varies between sessions)
+    devices = [stream for stream in behavior if isinstance(stream, HarpDevice)]
+    extensions = [stream for stream in behavior.harp_olfactometer_extension if isinstance(stream, HarpDevice)]
+    for device in devices:
+        _runner.add_suite(qc.harp.HarpDeviceTestSuite(device, behavior.harp_commands[device.name]), device.name)
+    for device in extensions:
+        commands = behavior.harp_commands.harp_olfactometer_extension[device.name]
+        _runner.add_suite(qc.harp.HarpDeviceTestSuite(device, commands), device.name)
 
-    # Also add the HarpOlfactometerExtension if it exists, as it may not be present in all sessions and is not a HarpDevice itself but contains them
-    dataset["Behavior"]["HarpOlfactometerExtension"].load()
-    dataset["Behavior"]["HarpCommands"]["HarpOlfactometerExtension"].load()
-
-    for stream in dataset["Behavior"]["HarpOlfactometerExtension"]:
-        if isinstance(stream, HarpDevice):
-            commands = t.cast(HarpDevice, dataset["Behavior"]["HarpCommands"]["HarpOlfactometerExtension"][stream.name])
-            _runner.add_suite(qc.harp.HarpDeviceTestSuite(stream, commands), stream.name)
-
-    # Add Harp Hub tests
-    all_harp_devices = [harp_device for harp_device in dataset["Behavior"] if isinstance(harp_device, HarpDevice)]
-    all_harp_devices.extend(
-        [
-            harp_device
-            for harp_device in dataset["Behavior"]["HarpOlfactometerExtension"]
-            if isinstance(harp_device, HarpDevice)
-        ]
-    )
-    _runner.add_suite(
-        qc.harp.HarpHubTestSuite(
-            dataset["Behavior"]["HarpClockGenerator"],
-            all_harp_devices,
-        ),
-        "HarpHub",
-    )
+    _runner.add_suite(qc.harp.HarpHubTestSuite(behavior.harp_clock_generator, devices + extensions), "HarpHub")
 
     # Add Csv tests
-    csv_streams = [stream for stream in dataset.iter_all() if isinstance(stream, contract.csv.Csv)]
-    for stream in csv_streams:
-        _runner.add_suite(qc.csv.CsvTestSuite(stream), stream.name)
+    for stream in dataset.walk():
+        if isinstance(stream, contract.csv.Csv):
+            _runner.add_suite(qc.csv.CsvTestSuite(stream), stream.name)
 
     # Add the DeviceOlfactometer specific tests
     _runner.add_suite(DeviceOlfactometerQcSuite(dataset), "DeviceOlfactometer")
     return _runner
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Process olfactometer data.")
-    parser.add_argument("--path", type=str, help="Path to the dataset root directory", required=True)
-    args = parser.parse_args()
-    data = dataset(Path(args.path))
-    data.load_all()
-    make_channel_figures(process(raw_session_from_dataset(data)))
-    plt.show()
-
-
-if __name__ == "__main__":
-    main()
