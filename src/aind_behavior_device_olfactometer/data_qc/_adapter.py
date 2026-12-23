@@ -1,35 +1,35 @@
-import json
 import re
 
 import pandas as pd
 from aind_behavior_services.rig.olfactometer import OlfactometerChannelConfig
-from contraqctor.contract import Dataset, DataStream
+from contraqctor.contract import DataStream
 from contraqctor.contract.harp import HarpDevice
 
 from ..analysis.models import DeviceData, RawSession
+from ..data_contract.v0_2_0 import OlfactometerDataset
 from ..task_logic import OlfactometerCalibrationParameters
 
 N_CHANNELS = 5
 
 
-def raw_session_from_dataset(dataset: Dataset) -> RawSession:
-    behavior = dataset["Behavior"]
-    odor_events = _data(behavior["SoftwareEvents"]["OdorChannel"])["data"]
+def raw_session_from_dataset(dataset: OlfactometerDataset) -> RawSession:
+    behavior = dataset.behavior
+    odor_events = _data(behavior.software_events.odor_channel)["data"]
     odor_channels = pd.DataFrame(
         {
             "device_index": odor_events.apply(lambda x: x["Item1"]),
             "config": odor_events.apply(lambda x: OlfactometerChannelConfig.model_validate(x["Item2"])),
         }
     )
-    end_session = behavior["Logs"]["EndSession"]
+    end_session = behavior.logs.end_session
     if not end_session.has_data:
         end_session.load()
     return RawSession(
-        pid=_event_column(_data(behavior["HarpAnalogInput"]["AnalogData"]), "channel0"),
+        pid=_event_column(_data(behavior.harp_analog_input["AnalogData"]), "channel0"),
         devices={index: _device_data(device) for index, device in _olfactometers(dataset).items()},
         odor_channels=odor_channels,
-        end_valve_mode=_data(behavior["SoftwareEvents"]["IsEndValveCalibration"])["data"].astype(bool),
-        task_parameters=_task_parameters(behavior["InputSchemas"]["TaskLogic"]),
+        end_valve_mode=_data(behavior.software_events.is_end_valve_calibration)["data"].astype(bool),
+        task_parameters=_task_parameters(dataset),
         has_end_session=end_session.has_data and not end_session.data.empty,
     )
 
@@ -40,10 +40,10 @@ def _data(stream: DataStream):
     return stream.data
 
 
-def _olfactometers(dataset: Dataset) -> dict[int, HarpDevice]:
-    behavior = dataset["Behavior"]
-    devices = {0: behavior["HarpOlfactometer"]}
-    extensions = behavior["HarpOlfactometerExtension"]
+def _olfactometers(dataset: OlfactometerDataset) -> dict[int, HarpDevice]:
+    behavior = dataset.behavior
+    devices = {0: behavior.harp_olfactometer}
+    extensions = behavior.harp_olfactometer_extension
     _data(extensions)
     for device in extensions:
         devices[int(re.search(r"OlfactometerExtension(\d+)", device.name).group(1))] = device
@@ -69,7 +69,6 @@ def _event_column(data: pd.DataFrame, column: str) -> pd.Series:
     return data[data["message_type"] == "Event"][column]
 
 
-def _task_parameters(stream: DataStream) -> OlfactometerCalibrationParameters:
+def _task_parameters(dataset: OlfactometerDataset) -> OlfactometerCalibrationParameters:
     # Only the parameters are validated; the full task logic carries a version literal that breaks on older sessions.
-    with stream.resolved_path.open("r", encoding="utf-8") as f:
-        return OlfactometerCalibrationParameters.model_validate(json.load(f)["task_parameters"])
+    return OlfactometerCalibrationParameters.model_validate(dataset.metadata.task.json["task_parameters"])

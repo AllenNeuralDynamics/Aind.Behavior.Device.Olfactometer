@@ -1,20 +1,22 @@
-import matplotlib.pyplot as plt
+import matplotlib.style
 import numpy as np
+from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.figure import Figure  # never pyplot: the QC runs headless on rig PCs
 
 from ..analysis.models import ChannelCalibration
-
-plt.style.use("dark_background")
 
 _COLUMNS = {"end_valve": 0, "odor_valve": 1}
 _TITLES = {"end_valve": "End Valve Calibration", "odor_valve": "Odor Valve Calibration"}
 
 
-def plot_channel(calibrations: list[ChannelCalibration], n_repeats: int) -> tuple[plt.Figure, plt.Axes]:
+@matplotlib.style.context("dark_background")
+def plot_channel(calibrations: list[ChannelCalibration], n_repeats: int) -> tuple[Figure, Axes]:
     """Plot the repeats of every mode of one (device, channel)."""
     cmap = LinearSegmentedColormap.from_list("blue_to_yellow", ["blue", "yellow"], n_repeats)
     colors = cmap(np.linspace(0, 1, n_repeats))
-    fig, ax = plt.subplots(2, 2, sharex=True)
+    fig = Figure()
+    ax = fig.subplots(2, 2, sharex=True)
 
     for cal in calibrations:
         col = _COLUMNS[cal.mode]
