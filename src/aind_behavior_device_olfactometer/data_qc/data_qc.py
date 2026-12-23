@@ -113,7 +113,7 @@ def make_qc_runner(dataset: contract.Dataset) -> qc.Runner:
     )
 
     # Add Csv tests
-    csv_streams = [stream for stream in dataset.iter_all() if isinstance(stream, contract.csv.Csv)]
+    csv_streams = [stream for stream in dataset.walk() if isinstance(stream, contract.csv.Csv)]
     for stream in csv_streams:
         _runner.add_suite(qc.csv.CsvTestSuite(stream), stream.name)
 

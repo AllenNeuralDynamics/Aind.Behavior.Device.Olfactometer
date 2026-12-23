@@ -25,7 +25,7 @@ def raw_session_from_dataset(dataset: Dataset) -> RawSession:
     if not end_session.has_data:
         end_session.load()
     return RawSession(
-        pid=_event_column(_data(behavior["HarpAnalogInput"]["AnalogData"]), "Channel0"),
+        pid=_event_column(_data(behavior["HarpAnalogInput"]["AnalogData"]), "channel0"),
         devices={index: _device_data(device) for index, device in _olfactometers(dataset).items()},
         odor_channels=odor_channels,
         end_valve_mode=_data(behavior["SoftwareEvents"]["IsEndValveCalibration"])["data"].astype(bool),
@@ -52,21 +52,24 @@ def _olfactometers(dataset: Dataset) -> dict[int, HarpDevice]:
 
 def _device_data(device: HarpDevice) -> DeviceData:
     target_flow = _data(device["ChannelsTargetFlow"])
-    end_valve = _data(device["EndValveState"])
+    end_valve_state = device["EndValveState"]
+    # Bit masks are kept as one integer column by default; demux this register to get END_VALVE0.
+    end_valve_state.demux_bit_masks = True
+    end_valve = _data(end_valve_state)
     return DeviceData(
-        target_flow=target_flow[target_flow["MessageType"] == "WRITE"].drop(columns="MessageType"),
-        actual_flow={
-            i: _event_column(_data(device[f"Channel{i}ActualFlow"]), f"Channel{i}ActualFlow") for i in range(N_CHANNELS)
-        },
-        end_valve=end_valve[end_valve["MessageType"] == "WRITE"]["EndValve0"],
+        target_flow=target_flow[target_flow["message_type"] == "Write"]
+        .drop(columns="message_type")
+        .rename(columns={f"channel{i}": f"Channel{i}" for i in range(N_CHANNELS)}),
+        actual_flow={i: _event_column(_data(device[f"Channel{i}ActualFlow"]), "value") for i in range(N_CHANNELS)},
+        end_valve=end_valve[end_valve["message_type"] == "Write"]["END_VALVE0"],
     )
 
 
 def _event_column(data: pd.DataFrame, column: str) -> pd.Series:
-    return data[data["MessageType"] == "EVENT"][column]
+    return data[data["message_type"] == "Event"][column]
 
 
 def _task_parameters(stream: DataStream) -> OlfactometerCalibrationParameters:
     # Only the parameters are validated; the full task logic carries a version literal that breaks on older sessions.
-    with open(stream.reader_params.path, encoding="utf-8") as f:
+    with stream.resolved_path.open("r", encoding="utf-8") as f:
         return OlfactometerCalibrationParameters.model_validate(json.load(f)["task_parameters"])
