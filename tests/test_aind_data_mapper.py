@@ -130,7 +130,7 @@ class TestAindDataMappers(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.data_path = Path(self.temp_dir.name)
 
-        logs_dir = self.data_path / "Behavior" / "Logs"
+        logs_dir = self.data_path / "behavior" / "Logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
 
         with open(logs_dir / "session_input.json", "w", encoding="utf-8") as f:
@@ -298,7 +298,7 @@ class TestAindDataMappers(unittest.TestCase):
     def test_rig_omits_flowmeter_when_absent(self):
         rig = _make_rig()
         rig.flowmeter = None
-        with open(self.data_path / "Behavior" / "Logs" / "rig_input.json", "w", encoding="utf-8") as f:
+        with open(self.data_path / "behavior" / "Logs" / "rig_input.json", "w", encoding="utf-8") as f:
             json.dump(rig.model_dump(mode="json"), f, indent=2)
 
         mapped = self.rig_mapper.map()

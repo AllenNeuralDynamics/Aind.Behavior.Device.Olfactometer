@@ -9,8 +9,6 @@ from pathlib import Path
 import git
 import pydantic
 from aind_behavior_services.rig import olfactometer as abs_olfactometer
-from aind_behavior_services.session import Session
-from aind_behavior_services.utils import model_from_json_file
 from aind_data_schema.components import configs
 from aind_data_schema.core import acquisition
 from aind_data_schema_models.modalities import Modality
@@ -20,8 +18,7 @@ from clabe.data_mapper import helpers as data_mapper_helpers
 from pydantic import AwareDatetime
 
 from .. import __semver__
-from ..rig import OlfactometerCalibrationRig
-from ..task_logic import OlfactometerCalibrationLogic
+from ..data_contract import dataset
 from ._instrument import get_component_names
 from ._utils import CALIBRATION_SUBJECT_ID, TrackedDevices, olfactometer_extension_name
 
@@ -41,10 +38,10 @@ class AindAcquisitionDataMapper(ads.AindDataSchemaSessionDataMapper):
         self._repository_path = Path(repository_path)
         self.session_end_time = session_end_time
 
-        abs_schemas_path = self._data_path / "Behavior" / "Logs"
-        self.session_model = model_from_json_file(abs_schemas_path / "session_input.json", Session)
-        self.rig_model = model_from_json_file(abs_schemas_path / "rig_input.json", OlfactometerCalibrationRig)
-        self.task_model = model_from_json_file(abs_schemas_path / "tasklogic_input.json", OlfactometerCalibrationLogic)
+        self._metadata = dataset(self._data_path).metadata
+        self.session_model = self._metadata.session.read()
+        self.rig_model = self._metadata.rig.read()
+        self.task_model = self._metadata.task.read()
 
         self.repository = git.Repo(self._repository_path)
         assert self.repository.working_tree_dir is not None
@@ -178,9 +175,9 @@ class AindAcquisitionDataMapper(ads.AindDataSchemaSessionDataMapper):
         _stim_code = self._get_bonsai_as_code()
         _stim_code.parameters = acquisition.GenericModel.model_validate(
             {
-                "task_logic": "./Behavior/Logs/tasklogic_input.json",
-                "rig": "./Behavior/Logs/rig_input.json",
-                "session": "./Behavior/Logs/session_input.json",
+                "task_logic": self._relative(self._metadata.task),
+                "rig": self._relative(self._metadata.rig),
+                "session": self._relative(self._metadata.session),
             }
         )
 
@@ -207,6 +204,10 @@ class AindAcquisitionDataMapper(ads.AindDataSchemaSessionDataMapper):
         for index, extension in enumerate(self.rig_model.harp_olfactometer_extension, start=1):
             olfactometers.append((olfactometer_extension_name(index), extension))
         return olfactometers
+
+    def _relative(self, stream) -> str:
+        """Path of a metadata file relative to the session folder, as ``./behavior/Logs/<file>``."""
+        return "./" + Path(stream.resolved_path).relative_to(self._data_path).as_posix()
 
     def _get_bonsai_as_code(self) -> acquisition.Code:
         assert isinstance(self.repository, git.Repo)

@@ -5,13 +5,14 @@ import platform
 from pathlib import Path
 
 from aind_behavior_services.rig import olfactometer as abs_olfactometer
-from aind_behavior_services.utils import model_from_json_file, utcnow
+from aind_behavior_services.utils import utcnow
 from aind_data_schema.base import GenericModel
 from aind_data_schema.components import connections, devices, measurements
 from aind_data_schema.core import instrument
 from aind_data_schema_models import modalities
 from clabe.data_mapper import aind_data_schema as ads
 
+from ..data_contract import dataset
 from ..rig import AlicatFlowmeter, OlfactometerCalibrationRig
 from ._utils import (
     FLOWMETER_MANUFACTURER_NAME,
@@ -328,7 +329,7 @@ def get_flowmeter(flowmeter: AlicatFlowmeter) -> devices.Device:
 
 def read_rig_model(root_path: os.PathLike) -> OlfactometerCalibrationRig:
     """Load the rig schema the Bonsai workflow was launched with."""
-    return model_from_json_file(Path(root_path) / "Behavior" / "Logs" / "rig_input.json", OlfactometerCalibrationRig)
+    return dataset(Path(root_path)).metadata.rig.read()
 
 
 def get_component_names(rig: OlfactometerCalibrationRig) -> list[str]:
