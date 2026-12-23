@@ -8,8 +8,6 @@ from ..analysis.models import DeviceData, RawSession
 from ..data_contract.v0_2_0 import OlfactometerDataset
 from ..task_logic import OlfactometerCalibrationParameters
 
-N_CHANNELS = 5
-
 
 def raw_session_from_dataset(dataset: OlfactometerDataset) -> RawSession:
     behavior = dataset.behavior
@@ -47,12 +45,27 @@ def _device_data(device: HarpDevice) -> DeviceData:
     # Bit masks are kept as one integer column by default; demux this register to get END_VALVE0.
     device.end_valve_state.demux_bit_masks = True
     end_valve = device.end_valve_state.data
+    actual_flow_registers = {
+        0: device.channel0_actual_flow,
+        1: device.channel1_actual_flow,
+        2: device.channel2_actual_flow,
+        3: device.channel3_actual_flow,
+        4: device.channel4_actual_flow,
+    }
     return DeviceData(
         target_flow=target_flow[target_flow["message_type"] == "Write"]
         .drop(columns="message_type")
-        .rename(columns={f"channel{i}": f"Channel{i}" for i in range(N_CHANNELS)}),
+        .rename(
+            columns={
+                "channel0": "Channel0",
+                "channel1": "Channel1",
+                "channel2": "Channel2",
+                "channel3": "Channel3",
+                "channel4": "Channel4",
+            }
+        ),
         actual_flow={
-            i: _event_column(getattr(device, f"channel{i}_actual_flow").data, "value") for i in range(N_CHANNELS)
+            channel: _event_column(register.data, "value") for channel, register in actual_flow_registers.items()
         },
         end_valve=end_valve[end_valve["message_type"] == "Write"]["END_VALVE0"],
     )
