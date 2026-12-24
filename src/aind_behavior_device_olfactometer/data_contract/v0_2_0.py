@@ -10,6 +10,7 @@ from contraqctor.contract.json import SoftwareEvents
 from contraqctor.contract.mux import MapFromPaths
 from contraqctor.contract.text import Text
 
+from .. import __semver__
 from ..rig import OlfactometerCalibrationRig
 from ..task_logic import OlfactometerCalibrationLogic
 
@@ -99,7 +100,7 @@ class Behavior(Collection):
 class OlfactometerDataset(Dataset):
     """An Olfactometer calibration dataset."""
 
-    version = "0.2.0"
+    version = __semver__
 
     behavior = Behavior("behavior", name="Behavior", description="Data from the Behavior modality")
     metadata = Metadata(
