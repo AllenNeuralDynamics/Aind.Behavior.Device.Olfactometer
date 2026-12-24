@@ -34,6 +34,7 @@ data = [
 ]
 
 data-mappers = [
+    "contraqctor>=0.7.1,<0.8",
     "aind-clabe[aind-services]>=0.12.2",
     "aind-data-schema>=2.7.1",
     "aind-data-schema-models",
