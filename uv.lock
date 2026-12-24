@@ -61,6 +61,7 @@ data-mappers = [
     { name = "aind-clabe", extra = ["aind-services"] },
     { name = "aind-data-schema" },
     { name = "aind-data-schema-models" },
+    { name = "contraqctor" },
     { name = "gitpython" },
 ]
 
@@ -87,6 +88,7 @@ requires-dist = [
     { name = "aind-data-schema", marker = "extra == 'data-mappers'", specifier = ">=2.7.1" },
     { name = "aind-data-schema-models", marker = "extra == 'data-mappers'" },
     { name = "contraqctor", marker = "extra == 'data'", specifier = ">=0.7.1,<0.8" },
+    { name = "contraqctor", marker = "extra == 'data-mappers'", specifier = ">=0.7.1,<0.8" },
     { name = "gitpython", marker = "extra == 'data-mappers'" },
     { name = "jupyter", marker = "extra == 'data'" },
     { name = "matplotlib", marker = "extra == 'data'" },
